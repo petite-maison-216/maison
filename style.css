@@ -81,6 +81,15 @@ nav button.neuf::after{content:"";display:inline-block;width:10px;height:10px;bo
 /* Vue de la maison, sauf sur un téléphone tenu debout : la lune sort de derrière le toit. */
 #fond .n > path { transition: transform 1.2s ease; }
 @media (min-aspect-ratio: 3/4) { .dehors #fond .n > path { transform: translate(95px, -70px); } }
+/* Écran large : une lune plus petite, à droite, jamais derrière les pièces. */
+@media (min-aspect-ratio: 5/4) { #fond .n > path, .dehors #fond .n > path { transform: translate(405px, -28px) scale(.55); } header p { max-width: 17em; } }
+/* À la souris : les boutons répondent quand on passe dessus. */
+@media (hover: hover) and (pointer: fine) {
+  nav button, .rond, .fort, .tourner button, .disques button, .fermer, #cle button { transition: transform .15s, filter .15s, opacity .3s; }
+  nav button:hover, .rond:hover, .fort:hover:enabled, .tourner button:hover:enabled, .fermer:hover, #cle button:hover:enabled { transform: translateY(-2px); filter: brightness(1.06); }
+  .disques button:hover { filter: brightness(.96); }
+  figure button:hover img { filter: brightness(1.05); }
+}
 @media (prefers-reduced-motion: reduce) { #fond .n > path { transition: none; } }
 
 /* ---- code secret, dépôt de photos ---- */
