@@ -9,6 +9,7 @@ export const fil = {
   moi: { id: 0, nom: '' }, autre: { id: 0, nom: '' },
   souvenirs: [],                                 // du plus récent au plus ancien, sans ceux dont l'image manque encore
   pensee: 0, lue: 0, decalage: 0,
+  papiers: null,                                 // mots du frigo, restos et lettres ; null tant que le script ne les connaît pas
   partie: { t: 0, oui: false, lue: 0 },          // l'invitation à jouer reçue de l'autre ; oui : c'est sa réponse « j'arrive »
   get recue() { return this.pensee > this.lue; },
   get invite() { return this.partie.t > this.partie.lue; }
@@ -55,7 +56,7 @@ async function publier() {
   }
   fil.souvenirs = liste.sort((a, b) => b.quand - a.quand); signaler('souvenirs');
 }
-const sauver = () => memoire.ecrire('divers', 'contenu', { moi: fil.moi, autre: fil.autre, n, souvenirs: serveur, socle, recues, pensee: fil.pensee, lue: fil.lue, partie: fil.partie });
+const sauver = () => memoire.ecrire('divers', 'contenu', { moi: fil.moi, autre: fil.autre, n, souvenirs: serveur, socle, recues, pensee: fil.pensee, lue: fil.lue, partie: fil.partie, papiers: fil.papiers });
 
 function lampe(r) {
   fil.decalage = r.maintenant - Date.now(); fil.pensee = Math.max(fil.pensee, r.pensee); fil.lue = Math.max(fil.lue, r.lue);
@@ -70,18 +71,18 @@ export async function charger() {
   const c = await memoire.lire('divers', 'contenu').catch(() => null);
   for (const e of await memoire.tout('envois').catch(() => [])) { retenir(e.id, e.petite); retenir(e.id + '.g', e.grande); attente.push(e); }
   if (!c) return false;
-  fil.moi = c.moi; fil.autre = c.autre; fil.pensee = c.pensee; fil.lue = c.lue; fil.partie = c.partie || fil.partie; n = c.n; serveur = c.souvenirs; socle = c.socle; recues = c.recues; fil.relie = aCode();
+  fil.moi = c.moi; fil.autre = c.autre; fil.pensee = c.pensee; fil.lue = c.lue; fil.partie = c.partie || fil.partie; fil.papiers = c.papiers || null; n = c.n; serveur = c.souvenirs; socle = c.socle; recues = c.recues; fil.relie = aCode();
   return !!socle.textes && Object.keys(socle.images).every(k => recues[k]);
 }
 
 // La réponse complète du script : on range tout, et on va chercher les images qui manquent.
 export async function recevoir(r, surPas) {
-  const premiere = !fil.relie; fil.moi = r.moi; fil.autre = r.autre; serveur = r.souvenirs; socle = r.socle; fil.relie = true;
+  const premiere = !fil.relie; fil.moi = r.moi; fil.autre = r.autre; serveur = r.souvenirs; socle = r.socle; fil.papiers = r.papiers || null; fil.relie = true;
   if (!fil.local) {
     const cles = Object.keys(socle.images).filter(k => recues[k] !== socle.images[k]); let fait = 0; surPas?.(0, cles.length);
     await telecharger(cles.map(k => 's.' + k), '', async (c, b) => { const k = c.slice(2); await memoire.ecrire('images', c, b); adresses.delete(c); recues[k] = socle.images[k]; }, p => surPas?.(fait += p, cles.length));
   }
-  n = r.n; await sauver(); if (premiere) signaler('relie'); lampe(r);
+  n = r.n; await sauver(); if (premiere) signaler('relie'); signaler('papiers'); lampe(r);
 }
 
 // Les textes et les photos du salon, quand la page n'est pas ouverte sur le PC.
@@ -129,6 +130,21 @@ async function envoyer() {
   } catch (x) { if (x.motif === 'code') fermer(); } finally { envoi = false; }
 }
 
+// ---------- les papiers : un mot, un resto, une lettre ----------
+export const aujourdhui = () => new Date(Date.now() + fil.decalage).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });   // AAAA-MM-JJ
+export const nouveauPapier = nouvelId;
+export async function ecrire(p) {
+  const r = await appeler('ecrire', p, 30000), l = fil.papiers ||= [], i = l.findIndex(x => x.id === p.id); i < 0 ? l.push(r.papier) : l[i] = r.papier;
+  if (r.n === n + 1) n = r.n; await sauver().catch(() => {}); signaler('papiers');
+}
+export async function classer(id, etat) {
+  const r = await appeler('classer', { id, etat }, 30000), p = fil.papiers.find(x => x.id === id);
+  if (etat === 'range') fil.papiers = fil.papiers.filter(x => x.id !== id); else if (p) p.etat = etat;
+  if (r.n === n + 1) n = r.n; await sauver().catch(() => {}); signaler('papiers');
+}
+// une lettre arrive à sa date : son texte est encore chez le script
+const aOuvrir = () => fil.papiers?.some(p => p.ferme && p.ouvre <= aujourdhui());
+
 // ---------- « Je pense à toi » ----------
 export async function penser() { lampe(await appeler('penser', {}, 25000)); }
 export function lirePensee() { fil.lue = fil.pensee; sauver(); appeler('lampeVue', { jusqua: fil.pensee }).then(lampe, () => {}); }
@@ -146,7 +162,7 @@ async function relever() {
     if (premier) { await recevoir(await appeler('ouvrir')); premier = false; await completer(); }
     else {
       const r = await appeler('etat'); lampe(r);
-      if (r.n !== n) { await recevoir(await appeler('ouvrir')); essais = 0; await completer(); } else if (fil.souvenirs.length < serveur.length) await completer();
+      if (r.n !== n || aOuvrir()) { await recevoir(await appeler('ouvrir')); essais = 0; await completer(); } else if (fil.souvenirs.length < serveur.length) await completer();
     }
     delai = CALME; envoyer();
   } catch (x) { if (x.motif === 'code') { fermer(); return; } if (!x.motif) console.warn(x); delai = Math.min(delai * 2, 300000); } finally { releve = false; }
@@ -154,7 +170,7 @@ async function relever() {
 }
 // aJour : la maison vient d'être reçue en entier, il ne manque que les petites photos
 export function demarrer(aJour) {
-  if (!aCode()) return; premier = !aJour; publier().then(relever);
+  if (!aCode()) return; premier = !aJour; publier().then(() => { signaler('papiers'); return relever(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(minuterie); else { touche = Date.now(); relever(); } });
   addEventListener('pointerdown', () => { touche = Date.now(); }, { passive: true }); addEventListener('online', () => relever());
 }
