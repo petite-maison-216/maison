@@ -19,7 +19,7 @@ export function creerJeu(maison) {
 
   return {
     id: 'jeu', titre: 'La salle de jeu', groupe, socle: piece.socle, cote: piece.cote, hauteurCote: MURET,
-    cadrage: { but: [6.2, 1.5, 2.1], l: 7.7, h: 8.8, large: 12.6, el: .46, els: [.3, .95] },
+    cadrage: { but: [6.2, .85, 2.1], l: 7.7, h: 10, large: 12.6, el: .46, els: [.3, .95] },
     volume: { x0: -.9, x1: L + 1, y0: SOL_TOIT - .55, y1: SOL_TOIT + 5.4, z1: P + .5 },
     ombre: { cible: [6.4, SOL_TOIT, 2.2], demi: 8 },
     tour: ['ecran', 'photo:saut', 'maillot', 'voiture', 'arcade'],
