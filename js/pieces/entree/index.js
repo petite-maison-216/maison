@@ -34,7 +34,7 @@ export function creerEntree(maison) {
       tshirt: () => maison.photo('tshirt'),
       laisse: () => { maison.coeurs(X0 + 2.26, 1.5, .4, 4); maison.dire(T.laisse[nl++ % T.laisse.length]); },
       nuit: maison.basculerNuit,
-      cuisine: () => maison.ferme('cuisine'), escalier: () => maison.ferme('palier'),
+      cuisine: () => maison.entrer('cuisine'), escalier: () => maison.entrer('chambre'),
       manteaux: () => maison.dire(T.manteaux), banc: () => maison.dire(T.banc), placard: () => maison.dire(T.placard), paillasson: () => maison.dire(T.paillasson)
     },
     eclairer(m, veille, fete) {
