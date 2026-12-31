@@ -2,6 +2,7 @@
 import { grande } from '../drive/fil.js';
 
 export const $ = i => document.getElementById(i);
+export const souris = matchMedia('(hover: hover) and (pointer: fine)').matches;   // un PC : on clique, on ne touche pas
 export const txt = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 export const relire = o => window.RELECTURE && o.brouillon ? `<span class="relire">${txt(window.TEXTES.relire)}</span>` : '';
 
@@ -11,13 +12,17 @@ export function dire(t, ms = 3200) {
   clearTimeout(minuteur); minuteur = setTimeout(() => b.classList.remove('la'), ms);
 }
 
-export function montrer(html) { $('d-corps').innerHTML = html; if (!$('d').open) $('d').showModal(); $('d-corps').scrollTop = 0; }
+// un double-clic, ou un texte sélectionné jusqu'en dehors de la fenêtre, ne doit pas la refermer
+let ouverteA = 0, dehors = false;
+export function deplier(d) { if (!d.open) { ouverteA = performance.now(); d.showModal(); } }
+export function montrer(html) { $('d-corps').innerHTML = html; deplier($('d')); $('d-corps').scrollTop = 0; }
 export const fermer = () => $('d').close();
 export const fenetreOuverte = () => !!document.querySelector('dialog[open]');
 
 for (const d of [$('d'), $('album')]) {
   d.querySelector('.fermer').onclick = () => d.close();
-  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.addEventListener('pointerdown', e => { dehors = e.target === d && performance.now() - ouverteA > 450; });
+  d.addEventListener('click', e => { if (e.target === d && dehors) d.close(); });
 }
 
 export function photo(cle, legende) {

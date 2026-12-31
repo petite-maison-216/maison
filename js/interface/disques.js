@@ -1,10 +1,10 @@
 // Les vinyles : on pose un disque, la platine tourne, et un lien ouvre la vraie chanson.
-import { $, txt, montrer } from './fenetres.js';
+import { $, txt, montrer, souris } from './fenetres.js';
 
 let joue = -1, poser = () => {};
 export function ouvrirDisques(surDisque) {
   poser = surDisque;
-  montrer(`<h2>Nos vinyles</h2><p>Pose un disque sur la platine. Touche-le encore pour l'enlever.</p>
+  montrer(`<h2>Nos vinyles</h2><p>Pose un disque sur la platine. ${souris ? 'Reclique dessus' : 'Touche-le encore'} pour l'enlever.</p>
     <ul class="disques">${window.DISQUES.map((d, i) => `<li><button data-d="${i}" aria-pressed="${i === joue}"><i style="--c:${d.couleur}"></i><span><b>${txt(d.nom)}</b>${txt(d.artiste)}</span></button>
       <div class="ecoute" ${i === joue ? '' : 'hidden'}>${d.mot ? `<p class="mot">${txt(d.mot)}</p>` : ''}<a href="${txt(d.lien)}" target="_blank" rel="noopener">Écouter la chanson</a></div></li>`).join('')}</ul>`);
 }

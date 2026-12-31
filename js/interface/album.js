@@ -1,5 +1,5 @@
 // L'album : une page par moment, on fait glisser pour tourner. La page laissée vide se remplit avec les photos déposées.
-import { $, txt, relire, photo } from './fenetres.js';
+import { $, txt, relire, photo, deplier } from './fenetres.js';
 import { fil } from '../drive/fil.js';
 import { ouvrirDepot } from './deposer.js';
 
@@ -30,4 +30,4 @@ $('prec').onclick = () => aller(num() - 1); $('suiv').onclick = () => aller(num(
 $('album').addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); aller(num() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); aller(num() - 1); } });
 pages.addEventListener('click', e => { if (e.target.closest('[data-depot]')) { ouvrirDepot(); return; } const b = e.target.closest('[data-p]'); if (b) photo(b.dataset.p, b.dataset.l); });
 
-export function ouvrirAlbum() { $('album').showModal(); majPage(); pages.focus({ preventScroll: true }); }
+export function ouvrirAlbum() { deplier($('album')); majPage(); pages.focus({ preventScroll: true }); }

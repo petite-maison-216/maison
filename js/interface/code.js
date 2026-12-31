@@ -1,4 +1,5 @@
 // L'écran du code secret. On ne le voit qu'une fois par appareil.
+import { souris } from './fenetres.js';
 import { appeler, poserCode, retenirCode, oublierCode, aCode } from '../drive/liaison.js';
 
 const MOTIFS = { code: "Ce n'est pas le bon code.", reseau: 'La maison ne répond pas. Vérifie ta connexion et réessaie.', vide: "Le salon n'est pas encore dans le Drive. Envoie-le d'abord depuis le PC." };
@@ -19,6 +20,7 @@ export function demanderCode(boite, suite) {
       }
     };
     f.addEventListener('submit', e => { e.preventDefault(); if (champ.value.trim()) poserCode(champ.value); if (aCode()) essayer(); });
+    if (souris) champ.focus();   // sur un téléphone, ça ferait sortir le clavier trop tôt
     if (aCode()) { champ.required = false; champ.placeholder = 'Code déjà enregistré'; essayer(); }   // venu, mais mémoire effacée : on réessaie seul
   });
 }
