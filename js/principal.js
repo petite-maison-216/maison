@@ -9,14 +9,14 @@ import { creerVue } from './vue.js';
 import { creerSalon } from './pieces/salon/index.js';
 import { creerEntree } from './pieces/entree/index.js';
 import { creerJeu } from './pieces/jeu/index.js';
-import { dire, photo, montrer, fenetreOuverte } from './interface/fenetres.js';
+import { dire, photo, montrer, fenetreOuverte, souris } from './interface/fenetres.js';
 import { ouvrirCourrier } from './interface/courrier.js';
 import { montrerBarre, majBarre, brancherBarre } from './interface/barre.js';
 import { courrier, nouveau, marquerVu, arriver as arrivage, premiereVisite } from './nouveautes.js';
 import { fil, quand } from './drive/fil.js';
 import { possible } from './drive/liaison.js';
 import { majAlbum } from './interface/album.js';
-import { ouvrirDepot } from './interface/deposer.js';
+import { ouvrirDepot, accepterGlisser } from './interface/deposer.js';
 import { toucherLampe, annoncerPensee } from './interface/lampe.js';
 import { toucherEcran, etatEcran, annoncerPartie } from './interface/partie.js';
 import { socleARanger, ouvrirSocle } from './interface/socle.js';
@@ -67,7 +67,7 @@ const appelle = id => nouveau(id) || (id === 'salon' && services.penseeRecue()) 
 // ---------- les lieux qu'on peut regarder ----------
 const lieux = {
   maison: {
-    id: 'maison', titre: 'Notre maison', aide: 'Touche une pièce pour y entrer.',
+    id: 'maison', titre: 'Notre maison', aide: souris ? 'Clique sur une pièce pour y entrer.' : 'Touche une pièce pour y entrer.',
     but: [6.65, 5.7, 2.3], l: 16.2, h: 14.8, fov: 13, az: .2, el: .075, azs: [-.12, .5], els: [.03, .45], zoMax: 2.4,
     volume: { x0: -6, x1: 20, y0: -2.5, y1: 16, z1: 11 }, ombre: { cible: [6.6, 1, 3], demi: 11 },
     get boutons() {
@@ -157,7 +157,12 @@ quand('envoye', () => { premierTour = false; dire(T.depot.arrive); rafraichirBar
 quand('envoiRate', motif => dire(motif === 'image' || motif === 'envoi' ? T.depot.refus : T.depot.attente, 5000));
 quand('relie', rafraichirBarre);
 setTimeout(() => { premierTour = false; }, 20000);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !fenetreOuverte() && lieu().id !== 'maison') vue.aller('maison'); });
+accepterGlisser(() => fil.relie);
+addEventListener('keydown', e => {
+  if (fenetreOuverte() || lieu().id === 'maison') return;
+  if (e.key === 'Escape') vue.aller('maison');
+  const cote = { ArrowLeft: 'gauche', ArrowRight: 'droite' }[e.key], v = cote && voisinOuvert(lieu().id, cote); if (v) vue.aller(v.id);
+});
 
 // ---------- boucle ----------
 let avant = performance.now(), temps = 0, attenteCoeur = 1; const cible = new THREE.Vector3(), v = new THREE.Vector3();

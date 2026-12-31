@@ -11,7 +11,7 @@ const melange = (a, b, s) => a + (b - a) * s;
 const adoucir = s => s < .5 ? 4 * s * s * s : 1 - (-2 * s + 2) ** 3 / 2;
 
 export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche, surSurvol, pieceSous, surDepart, surArrivee, surFerme }) {
-  let lieu = lieux[depart], trajet = null, utile = 1, taille = null;
+  let lieu = lieux[depart], trajet = null, apres = null, utile = 1, taille = null;
   const e = { but: new THREE.Vector3(...lieu.but), az: lieu.az, el: lieu.el, l: lieu.l, h: lieu.h, fov: lieu.fov, zo: 1 };   // où on en est
   const butC = e.but.clone(), centre = e.but.clone(); let azC = e.az, elC = e.el, zoC = 1;                     // où on va
   const marge = { h: 0, b: 0 }, margeC = { h: 0, b: 0 }; let vu = 1;                                           // vu : largeur visible, en mètres
@@ -19,8 +19,9 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
   // ---------- cadrage : on garde le sujet entre le titre et les boutons ----------
   function mesurer(net) {
     const r = zone.getBoundingClientRect(); if (!r.width || !r.height) return;
-    if (!taille || taille.w !== r.width || taille.h !== r.height) { taille = { w: r.width, h: r.height }; rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; net = true; }
-    margeC.h = document.querySelector('header').offsetHeight; margeC.b = document.querySelector('nav').offsetHeight;
+    if (!taille || taille.w !== r.width || taille.h !== r.height) { taille = { w: r.width, h: r.height }; rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; net = true; }
+    // écran large : le titre tient dans son coin, l'image peut monter à côté de lui
+    margeC.h = r.width > r.height * 1.25 ? 22 : document.querySelector('header').offsetHeight; margeC.b = document.querySelector('nav').offsetHeight;
     zone.style.setProperty('--bas', margeC.b + 8 + 'px'); if (net) Object.assign(marge, margeC);
   }
   function placer() {
@@ -40,7 +41,8 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
 
   // ---------- changer de lieu ----------
   function aller(id) {
-    if (trajet || id === lieu.id || !lieux[id]) return false;
+    if (trajet) { apres = id; return false; }   // demandé en chemin : on repart dès qu'on arrive
+    if (id === lieu.id || !lieux[id]) return false;
     const de = lieu, vers = lieux[id]; lieu = vers;
     trajet = { t: 0, s: 0, duree: doux ? .01 : de.id === 'maison' || vers.id === 'maison' ? 1.35 : 1.05, recul: de.id === 'maison' || vers.id === 'maison' ? 0 : .12, de, vers, d: { ...e, but: e.but.clone() } };
     centre.set(...vers.but); butC.copy(centre); azC = vers.az; elC = vers.el; zoC = 1; pousse = 0; retrait = 1; verrou = doigts.size > 0;
@@ -57,7 +59,7 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
     // les étages du dessus s'effacent en premier quand on entre, et reviennent en dernier quand on sort
     const sh = vers.id === 'maison' ? 1 - Math.min(1, (1 - s) * 1.9) : de.id === 'maison' ? Math.min(1, s * 1.9) : s;
     const v = {}; for (const c of COTES) v[c] = melange(de.volume[c], vers.volume[c], c === 'y1' ? sh : s); decouper(v);
-    if (trajet.t >= 1) { trajet = null; rendu.clippingPlanes = []; surArrivee(vers); }
+    if (trajet.t >= 1) { trajet = null; rendu.clippingPlanes = []; surArrivee(vers); if (apres) { const id = apres; apres = null; aller(id); } }
   }
 
   // ---------- doigts et souris ----------
@@ -65,7 +67,7 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
   const rayon = new THREE.Raycaster(), pt = new THREE.Vector2();
   const vers = (x, y) => { const r = toileEl.getBoundingClientRect(); pt.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); rayon.setFromCamera(pt, camera); return rayon; };
 
-  toileEl.addEventListener('pointerdown', ev => { toileEl.setPointerCapture(ev.pointerId); doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); if (doigts.size === 1) { bouge = 0; pousse = 0; verrou = !!trajet; } ecart = 0; retrait = 1; });
+  toileEl.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') { if (ev.button) return; toileEl.style.cursor = 'grabbing'; } toileEl.setPointerCapture(ev.pointerId); doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); if (doigts.size === 1) { bouge = 0; pousse = 0; verrou = !!trajet; } ecart = 0; retrait = 1; });
   toileEl.addEventListener('pointermove', ev => {
     const a = doigts.get(ev.pointerId); if (!a) return; const dx = ev.clientX - a[0], dy = ev.clientY - a[1]; doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); bouge += Math.abs(dx) + Math.abs(dy);
     if (verrou || trajet) return;
@@ -89,10 +91,11 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
     // zoomer franchement sur une pièce de la maison : on y entre
     if (lieu.id === 'maison' && zoC > 1.6 && f > 1) { const id = pieceSous(rayon); if (id && lieux[id]) aller(id); }
   }
-  const fin = ev => { const seul = doigts.size === 1; doigts.delete(ev.pointerId); ecart = 0; if (!doigts.size) pousse = 0; if (ev.type === 'pointerup' && seul && bouge < 9 && !trajet && !verrou) surTouche(vers(ev.clientX, ev.clientY)); };
+  const fin = ev => { if (!doigts.has(ev.pointerId)) return; if (ev.pointerType === 'mouse') toileEl.style.cursor = 'grab'; const seul = doigts.size === 1; doigts.delete(ev.pointerId); ecart = 0; if (!doigts.size) pousse = 0; if (ev.type === 'pointerup' && seul && bouge < 9 && !trajet && !verrou) surTouche(vers(ev.clientX, ev.clientY)); };
   toileEl.addEventListener('pointerup', fin); toileEl.addEventListener('pointercancel', fin);
   toileEl.addEventListener('mousemove', ev => { if (!ev.buttons && !trajet) toileEl.style.cursor = surSurvol(vers(ev.clientX, ev.clientY)) ? 'pointer' : 'grab'; });
-  toileEl.addEventListener('wheel', ev => { ev.preventDefault(); zoomer(Math.exp(-ev.deltaY * .0015), ev.clientX, ev.clientY); }, { passive: false });
+  // molette comptée en pixels ou en lignes selon le navigateur ; ctrl = deux doigts écartés sur le pavé tactile, en tout petits pas
+  toileEl.addEventListener('wheel', ev => { ev.preventDefault(); const d = borne(ev.deltaY * (ev.deltaMode ? 33 : 1) * (ev.ctrlKey ? 5 : 1), -150, 150); zoomer(Math.exp(-d * .0015), ev.clientX, ev.clientY); }, { passive: false });
   toileEl.addEventListener('dblclick', () => { if (trajet || lieu.id === 'maison') return; zoC = 1; document.body.classList.remove('pres'); azC = lieu.az; elC = lieu.el; butC.copy(centre); });
 
   mesurer(true); decouper(lieu.volume);
