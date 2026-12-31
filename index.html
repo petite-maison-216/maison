@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notre maison</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#a9dfe0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notre maison">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="fixe/icone-192.png">
+<link rel="apple-touch-icon" href="fixe/icone-180.png">
+<link rel="stylesheet" href="fixe/polices.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="fond" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <g class="j" fill="#fff"><g opacity=".75"><path d="M470 208a34 34 0 0 1 60-24 46 46 0 0 1 84 10 30 30 0 0 1 12 58H478a24 24 0 0 1-8-44z"/></g><g opacity=".55"><path d="M196 262a24 24 0 0 1 42-16 32 32 0 0 1 58 7 21 21 0 0 1 8 41H202a17 17 0 0 1-6-32z"/><path d="M560 838a28 28 0 0 1 50-20 38 38 0 0 1 70 8 25 25 0 0 1 10 48H566a20 20 0 0 1-6-36z"/><path d="M170 800a20 20 0 0 1 36-14 28 28 0 0 1 50 6 18 18 0 0 1 6 35h-88a14 14 0 0 1-4-27z"/></g></g>
+  <g class="n" fill="#fff3cf"><g opacity=".8"><circle cx="251" cy="330" r="1.4"/><circle cx="748" cy="425" r="2"/><circle cx="168" cy="112" r="1.4"/><circle cx="30" cy="431" r="2.6"/><circle cx="306" cy="839" r="1.4"/><circle cx="237" cy="552" r="2.6"/><circle cx="378" cy="303" r="1.4"/><circle cx="118" cy="288" r="1.4"/><circle cx="36" cy="868" r="2.6"/><circle cx="276" cy="839" r="2"/><circle cx="208" cy="188" r="2"/><circle cx="306" cy="662" r="2.6"/><circle cx="391" cy="108" r="2.6"/><circle cx="355" cy="707" r="2"/><circle cx="528" cy="274" r="1.4"/><circle cx="263" cy="504" r="2"/><circle cx="101" cy="857" r="2.6"/><circle cx="317" cy="27" r="2"/><circle cx="596" cy="741" r="2"/><circle cx="530" cy="219" r="2"/><circle cx="443" cy="633" r="2"/><circle cx="451" cy="482" r="1.4"/><circle cx="248" cy="332" r="2"/><circle cx="54" cy="103" r="1.4"/><circle cx="483" cy="661" r="2"/><circle cx="541" cy="567" r="2.6"/><circle cx="492" cy="737" r="2"/><circle cx="158" cy="709" r="1.4"/><circle cx="78" cy="442" r="1.4"/><circle cx="660" cy="667" r="2"/><circle cx="292" cy="208" r="2"/><circle cx="456" cy="784" r="2.6"/><circle cx="338" cy="669" r="2.6"/><circle cx="213" cy="351" r="1.4"/><circle cx="73" cy="745" r="1.4"/><circle cx="294" cy="803" r="2.6"/><circle cx="640" cy="263" r="1.4"/><circle cx="349" cy="201" r="2"/><circle cx="480" cy="46" r="1.4"/><circle cx="375" cy="734" r="1.4"/><circle cx="302" cy="772" r="2.6"/><circle cx="344" cy="38" r="2"/><circle cx="305" cy="349" r="1.4"/><circle cx="677" cy="440" r="2.6"/><circle cx="706" cy="857" r="1.4"/><circle cx="310" cy="652" r="1.4"/><circle cx="464" cy="319" r="1.4"/><circle cx="266" cy="410" r="2.6"/><circle cx="172" cy="359" r="2.6"/><circle cx="19" cy="392" r="1.4"/><circle cx="475" cy="193" r="2"/><circle cx="381" cy="317" r="2.6"/><circle cx="109" cy="469" r="1.4"/><circle cx="444" cy="232" r="1.4"/><circle cx="70" cy="83" r="1.4"/><circle cx="764" cy="192" r="2.6"/><circle cx="703" cy="173" r="2.6"/><circle cx="51" cy="579" r="2"/><circle cx="606" cy="275" r="2"/><circle cx="46" cy="145" r="2.6"/><circle cx="309" cy="812" r="2"/><circle cx="677" cy="225" r="2"/><circle cx="216" cy="267" r="2"/><circle cx="430" cy="523" r="1.4"/><circle cx="234" cy="451" r="2"/><circle cx="264" cy="682" r="2"/><circle cx="230" cy="530" r="1.4"/><circle cx="42" cy="57" r="2"/><circle cx="269" cy="268" r="2.6"/><circle cx="223" cy="810" r="1.4"/></g><path d="M566 168a46 46 0 1 0 44 62 38 38 0 1 1-44-62z"/></g>
+</svg>
+<div id="app">
+  <header><h1 id="titre">Notre maison</h1><p id="aide"></p></header>
+  <button id="retour" class="rond" aria-label="Revenir à la maison" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5v-5h4v5"/></svg></button>
+  <main id="scene"><div id="attente">La maison s'ouvre…</div><div id="bulle" role="status"></div>
+    <button id="gauche" class="rond voisin" hidden><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 3 9l7 7"/></svg><span></span></button>
+    <button id="droite" class="rond voisin" hidden><span></span><svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 7 7-7 7"/></svg></button>
+  </main>
+  <nav></nav>
+</div>
+
+<dialog id="d" aria-label="Souvenir"><button class="fermer" aria-label="Fermer">✕</button><div id="d-corps"></div></dialog>
+<dialog id="album" aria-label="L'album"><button class="fermer" aria-label="Fermer">✕</button>
+  <div id="pages" tabindex="0"></div>
+  <div class="tourner"><button id="prec">Avant</button><span id="num"></span><button id="suiv">Après</button></div>
+</dialog>
+
+<script type="module" src="js/demarrage.js"></script>
+</body>
+</html>

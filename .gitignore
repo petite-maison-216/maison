@@ -1,0 +1,36 @@
+# Règle : tout est ignoré, sauf ce qui est autorisé plus bas.
+# Un nouveau fichier privé ne peut donc pas partir par oubli.
+/*
+
+# Autorisé : le code, sans photo, sans prénom, sans mot personnel.
+!/.gitignore
+!/index.html
+!/style.css
+!/js/
+!/fixe/
+!/manifest.webmanifest
+!/sw.js
+!/.nojekyll
+
+# Jamais, même si une règle au-dessus change un jour.
+/photos/
+/paquet/
+/salon/
+ph/
+photos.js
+mots-prives.txt
+souvenirs.js
+maison.json
+CLAUDE.md
+*.md
+*.zip
+*.jpg
+*.jpeg
+*.png
+!/fixe/icone-*.png
+*.heic
+*.webp
+*.mp3
+*.m4a
+*.mp4
+.claude/
