@@ -1,19 +1,8 @@
 // Salon : le chien, endormi, roulé en boule dans son coussin gris. Pas de pattes ni de cuisse : une seule forme ronde.
 import { THREE, mail, cyl, boule, doux } from '../../outils.js';
-import { boudin, oeuf, fondre, sculpter, peau } from '../../sculpture.js';
+import { boudin, oeuf, fondre, sculpter, oreille } from '../../sculpture.js';
 
 const lisse = THREE.MathUtils.smoothstep;
-
-// une oreille : une feuille creuse le long d'une ligne [y, z], rose à l'intérieur
-function oreille(ligne, large, dehors, dedans) {
-  const c = new THREE.CatmullRomCurve3(ligne.map(p => new THREE.Vector3(0, p[0], p[1])), false, 'centripetal'), nl = 22, nt = 20, pos = [], col = [], idx = [], k = new THREE.Color(), ko = new THREE.Color(dehors), ki = new THREE.Color(dedans);
-  for (let i = 0; i <= nl; i++) {
-    const u = i / nl, p = c.getPoint(u), t = c.getTangent(u), w = large * Math.max(.02, (1 - u) ** .72 * (.85 + .7 * u)), e = w * .16 + .003;
-    for (let j = 0; j <= nt; j++) { const a = j / nt * Math.PI * 2, x = Math.cos(a), s = Math.sin(a), h = s * e + x * x * w * .42; pos.push(x * w, p.y - t.z * h, p.z + t.y * h); k.copy(ko).lerp(ki, s > 0 ? lisse(1 - Math.abs(x), .1, .45) * (1 - u * .55) : 0); col.push(k.r, k.g, k.b); }
-  }
-  for (let i = 0; i < nl; i++) for (let j = 0; j < nt; j++) { const a = i * (nt + 1) + j, b = a + nt + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  return peau(pos, null, col, idx);
-}
 
 export function chien({ pose, groupe, touche, contact, alea }) {
   const lui = groupe(1.12, 0, 3.32, 'chien'); contact(1.12, 3.32, 1.75, 1.75, .007, .7);
