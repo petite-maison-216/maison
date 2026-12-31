@@ -9,7 +9,9 @@ const deja = new Set(premiereVisite ? [] : vus);
 const contenu = {
   salon: [...new Set(window.ALBUM.flatMap(p => p.photos.map(([c]) => 'photo:' + c)))].concat(window.DISQUES.map(d => 'chanson:' + d.nom)),
   entree: ['objet:tshirt'],
-  // la salle de jeu s'ouvre quand ses textes sont arrivés
+  // les autres pièces s'ouvrent quand leurs textes sont arrivés
+  ...(window.TEXTES.cuisine ? { cuisine: ['objet:cookies', 'objet:tarte'] } : {}),
+  ...(window.TEXTES.chambre ? { chambre: ['objet:doudou', 'objet:bijou', 'objet:coeur'] } : {}),
   ...(window.TEXTES.jeu ? { jeu: ['objet:ecran', 'objet:maillot', 'objet:voiture'] } : {})
 };
 // photo de l'arrivée : la boîte aux lettres garde sa liste toute la visite

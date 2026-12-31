@@ -9,11 +9,13 @@ import { creerVue } from './vue.js';
 import { creerSalon } from './pieces/salon/index.js';
 import { creerEntree } from './pieces/entree/index.js';
 import { creerJeu } from './pieces/jeu/index.js';
+import { creerCuisine } from './pieces/cuisine/index.js';
+import { creerChambre } from './pieces/chambre/index.js';
 import { dire, photo, montrer, fenetreOuverte, souris } from './interface/fenetres.js';
 import { ouvrirCourrier } from './interface/courrier.js';
 import { montrerBarre, majBarre, brancherBarre } from './interface/barre.js';
 import { courrier, nouveau, marquerVu, arriver as arrivage, premiereVisite } from './nouveautes.js';
-import { fil, quand } from './drive/fil.js';
+import { fil, quand, aujourdhui } from './drive/fil.js';
 import { possible } from './drive/liaison.js';
 import { majAlbum } from './interface/album.js';
 import { ouvrirDepot, accepterGlisser } from './interface/deposer.js';
@@ -21,9 +23,11 @@ import { toucherLampe, annoncerPensee } from './interface/lampe.js';
 import { toucherEcran, etatEcran, annoncerPartie } from './interface/partie.js';
 import { socleARanger, ouvrirSocle } from './interface/socle.js';
 import { demanderCode } from './interface/code.js';
+import { majPapiers } from './interface/papiers.js';
+import { majLettres, lettreALire } from './interface/lettres.js';
 
-// La salle de jeu reste dans le noir tant que ses textes ne sont pas arrivés du Drive.
-const CREATEURS = [creerSalon, creerEntree, ...(window.TEXTES.jeu ? [creerJeu] : [])];
+// Une pièce reste dans le noir tant que ses textes ne sont pas arrivés du Drive.
+const CREATEURS = [creerSalon, creerEntree, ...(window.TEXTES.cuisine ? [creerCuisine] : []), ...(window.TEXTES.chambre ? [creerChambre] : []), ...(window.TEXTES.jeu ? [creerJeu] : [])];
 const T = window.TEXTES, zone = document.getElementById('scene');
 
 const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -42,6 +46,8 @@ const services = {
   basculerNuit() { nuit = !nuit; decor(); dire(nuit ? T.nuit.tombe : T.nuit.leve); },
   aller: id => vue.aller(id),
   ferme: () => dire(T.noir[nf++ % T.noir.length]),
+  // entrer dans une pièce si elle est ouverte, sinon rester devant la porte
+  entrer: id => lieux[id] ? vue.aller(id) : services.ferme(id),
   coeurs: (...o) => effets.coeurs(...o),
   dire, photo, courrier,
   // la lampe à deux
@@ -62,7 +68,7 @@ const effets = creerEffets(scene);
 const objets = {}; for (const p of pieces) p.groupe.traverse(o => { const a = o.userData.action; if (a) (objets[p.id + a] ||= o); });
 
 // une pièce appelle : du nouveau, la lampe qui bat, ou une invitation à jouer
-const appelle = id => nouveau(id) || (id === 'salon' && services.penseeRecue()) || (id === 'jeu' && services.invite());
+const appelle = id => nouveau(id) || (id === 'salon' && services.penseeRecue()) || (id === 'jeu' && services.invite()) || (id === 'chambre' && lettreALire());
 
 // ---------- les lieux qu'on peut regarder ----------
 const lieux = {
@@ -150,6 +156,21 @@ function souvenirsArrives() {
     majBarre();
   }
 }
+// les mots du frigo, les restos et les lettres
+const PIECE = { mot: 'cuisine', resto: 'cuisine', lettre: 'chambre' };
+function papiersArrives() {
+  if (!fil.papiers) return; const n = {};
+  for (const p of fil.papiers) {
+    const ou = PIECE[p.genre]; if (p.de === fil.moi.id || !parId[ou]) continue;
+    if (arrivage(ou, `${p.genre}:${p.id}`)) n[p.genre] = (n[p.genre] || 0) + 1;
+    if (p.genre === 'lettre' && !p.ferme && p.ouvre <= aujourdhui() && arrivage(ou, `ouverte:${p.id}`)) n.ouverte = 1;
+  }
+  parId.cuisine?.papiers([...fil.papiers].sort((a, b) => b.quand - a.quand)); majPapiers(); majLettres();
+  const quoi = ['ouverte', 'lettre', 'mot', 'resto'].find(g => n[g]);
+  if (quoi) { parId.entree.courrierArrive(); if (!vue.enRoute && nouveau(lieu().id)) marquerVu(lieu().id); if (!(premierTour && premiereVisite)) dire(T.papiers[quoi], 5000); }
+  majBarre();
+}
+quand('papiers', papiersArrives);
 quand('souvenirs', souvenirsArrives);
 quand('pensee', () => { annoncerPensee(lieu().id === 'salon'); majBarre(); });
 quand('partie', () => { if (parId.jeu) annoncerPartie(lieu().id === 'jeu'); majBarre(); });
@@ -165,9 +186,12 @@ addEventListener('keydown', e => {
 });
 
 // ---------- boucle ----------
-let avant = performance.now(), temps = 0, attenteCoeur = 1; const cible = new THREE.Vector3(), v = new THREE.Vector3();
+let avant = performance.now(), temps = 0, attenteCoeur = 1, lent = 0, comptees = 0; const cible = new THREE.Vector3(), v = new THREE.Vector3();
 function image(t) {
-  requestAnimationFrame(image); if (document.hidden) return; const dt = Math.min(.05, (t - avant) / 1000); avant = t; temps += dt; const k = 1 - Math.exp(-dt * 9);
+  requestAnimationFrame(image); if (document.hidden) return; const ecart = t - avant, dt = Math.min(.05, ecart / 1000); avant = t; temps += dt;
+  // en dessous de 35 images par seconde, on allège
+  if (temps > 3 && ecart < 250) { lent += ecart; if (++comptees === 80) { if (lent > 80 * 28.5) vue.alleger(); lent = comptees = 0; } }
+  const k = 1 - Math.exp(-dt * 9);
   vue.avancer(dt, k); mel += ((nuit ? 1 : 0) - mel) * (1 - Math.exp(-dt * 3));
   const parts = vue.parts; eclairer(parts, k);
   for (const p of pieces) if (p.groupe.visible) p.animer(dt, temps, t, k);
@@ -184,7 +208,7 @@ function eclairer(parts, k) {
   for (const id in parts) { const o = lieux[id].ombre; cible.addScaledVector(v.set(...o.cible), parts[id]); demi += o.demi * parts[id]; }
   lumiere.viser(cible, demi); lumiere.eclairer(mel);
   // de loin : pleine lumière s'il y a du nouveau, veilleuse sinon
-  for (const p of pieces) { const neuf = nouveau(p.id) || (p.id === 'jeu' && services.invite()); p.eclairer(mel, (parts[p.id] || 0) + loin * (neuf ? 1 : .4), neuf ? loin : 0, temps, k); }
+  for (const p of pieces) { const neuf = nouveau(p.id) || (p.id === 'jeu' && services.invite()) || (p.id === 'chambre' && lettreALire()); p.eclairer(mel, (parts[p.id] || 0) + loin * (neuf ? 1 : .4), neuf ? loin : 0, temps, k); }
   coque.eclairer(mel, temps);
 }
 

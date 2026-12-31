@@ -11,7 +11,7 @@ const melange = (a, b, s) => a + (b - a) * s;
 const adoucir = s => s < .5 ? 4 * s * s * s : 1 - (-2 * s + 2) ** 3 / 2;
 
 export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche, surSurvol, pieceSous, surDepart, surArrivee, surFerme }) {
-  let lieu = lieux[depart], trajet = null, apres = null, utile = 1, taille = null;
+  let lieu = lieux[depart], trajet = null, apres = null, utile = 1, taille = null, nettete = 2;
   const e = { but: new THREE.Vector3(...lieu.but), az: lieu.az, el: lieu.el, l: lieu.l, h: lieu.h, fov: lieu.fov, zo: 1 };   // où on en est
   const butC = e.but.clone(), centre = e.but.clone(); let azC = e.az, elC = e.el, zoC = 1;                     // où on va
   const marge = { h: 0, b: 0 }, margeC = { h: 0, b: 0 }; let vu = 1;                                           // vu : largeur visible, en mètres
@@ -19,7 +19,7 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
   // ---------- cadrage : on garde le sujet entre le titre et les boutons ----------
   function mesurer(net) {
     const r = zone.getBoundingClientRect(); if (!r.width || !r.height) return;
-    if (!taille || taille.w !== r.width || taille.h !== r.height) { taille = { w: r.width, h: r.height }; rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; net = true; }
+    if (!taille || taille.w !== r.width || taille.h !== r.height) { taille = { w: r.width, h: r.height }; rendu.setPixelRatio(Math.min(devicePixelRatio, nettete)); rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; net = true; }
     // écran large : le titre tient dans son coin, l'image peut monter à côté de lui
     margeC.h = r.width > r.height * 1.25 ? 22 : document.querySelector('header').offsetHeight; margeC.b = document.querySelector('nav').offsetHeight;
     zone.style.setProperty('--bas', margeC.b + 8 + 'px'); if (net) Object.assign(marge, margeC);
@@ -33,7 +33,10 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
     camera.setViewOffset(taille.w, taille.h, 0, (marge.b - marge.h) / 2, taille.w, taille.h);
     camera.position.set(e.but.x - Math.sin(e.az) * Math.cos(e.el) * d, e.but.y + Math.sin(e.el) * d, e.but.z + Math.cos(e.az) * Math.cos(e.el) * d); camera.lookAt(e.but);
   }
-  new ResizeObserver(() => mesurer()).observe(zone);
+  // la barre grandit aussi toute seule, quand un point rouge fait passer un bouton à la ligne
+  const veilleur = new ResizeObserver(() => mesurer()); veilleur.observe(zone); veilleur.observe(document.querySelector('nav'));
+  // l'ordinateur peine : une image un peu moins fine, mais qui reste fluide
+  function alleger() { const n = Math.min(devicePixelRatio, nettete); if (n <= 1) return; nettete = Math.max(1, n - .35); taille = null; mesurer(); }
 
   // ---------- la « boîte » qui se referme sur la pièce où l'on entre ----------
   const plans = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]].map(n => new THREE.Plane(new THREE.Vector3(...n), 0));
@@ -100,7 +103,7 @@ export function creerVue({ rendu, camera, zone, lieux, depart, voisin, surTouche
 
   mesurer(true); decouper(lieu.volume);
   return {
-    aller, plans, mesurer,
+    aller, plans, mesurer, alleger,
     get lieu() { return lieu; }, get enRoute() { return !!trajet; },
     // part de chaque lieu dans l'image : { maison: 1 } au repos, { maison: .3, salon: .7 } en chemin
     get parts() { return trajet ? { [trajet.de.id]: 1 - trajet.s, [trajet.vers.id]: trajet.s } : { [lieu.id]: 1 }; },

@@ -15,11 +15,19 @@ export const mat = (c, o) => mats[c + JSON.stringify(o || {})] ||= Object.assign
 export const mail = (g, c) => { const m = new THREE.Mesh(g, c.isMaterial ? c : mat(c)); m.castShadow = m.receiveShadow = true; return m; };
 export const boite = (w, h, d, c, r = .03) => mail(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), c);
 export const cyl = (r1, r2, h, c, n = 32) => mail(new THREE.CylinderGeometry(r1, r2, h, n), c);
-export const boule = (r, c, sx = 1, sy = 1, sz = 1) => { const m = mail(new THREE.SphereGeometry(r, 28, 20), c); m.scale.set(sx, sy, sz); return m; };
+// les toutes petites boules (pépites, framboises, boutons) ont moins de facettes : ça ne se voit pas, et la maison reste fluide
+export const boule = (r, c, sx = 1, sy = 1, sz = 1) => { const n = r < .012 ? 12 : r < .03 ? 18 : 28, m = mail(new THREE.SphereGeometry(r, n, Math.round(n * .7)), c); m.scale.set(sx, sy, sz); return m; };
 
 export function toile(w, h, dessin) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; dessin(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// Un dessin qui contient de l'écriture : refait dès que les polices sont là, ou quand son contenu change.
+export function toileEcrite(w, h, dessin) {
+  const net = (g) => { g.save(); g.clearRect(0, 0, w, h); dessin(g, w, h); g.restore(); }, t = toile(w, h, net);
+  t.refaire = () => { net(t.image.getContext('2d')); t.needsUpdate = true; };
+  Promise.all(['600 40px Caveat', '600 40px Fredoka'].map(f => document.fonts.load(f))).then(t.refaire, () => { /* l'écriture simple reste */ }); return t;
 }
 
 const ombre = toile(128, 128, (g) => { const d = g.createRadialGradient(64, 64, 8, 64, 64, 64); d.addColorStop(0, '#0009'); d.addColorStop(.6, '#0004'); d.addColorStop(1, '#0000'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); });

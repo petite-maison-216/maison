@@ -65,3 +65,15 @@ export function peau(pos, nor, col, idx) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); if (!nor) g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 })); m.castShadow = m.receiveShadow = true; return m;
 }
+
+const lisse = THREE.MathUtils.smoothstep;
+// une oreille : une feuille creuse le long d'une ligne [y, z], d'une autre couleur à l'intérieur
+export function oreille(ligne, large, dehors, dedans) {
+  const c = new THREE.CatmullRomCurve3(ligne.map(p => new THREE.Vector3(0, p[0], p[1])), false, 'centripetal'), nl = 22, nt = 20, pos = [], col = [], idx = [], k = new THREE.Color(), ko = new THREE.Color(dehors), ki = new THREE.Color(dedans);
+  for (let i = 0; i <= nl; i++) {
+    const u = i / nl, p = c.getPoint(u), t = c.getTangent(u), w = large * Math.max(.02, (1 - u) ** .72 * (.85 + .7 * u)), e = w * .16 + .003;
+    for (let j = 0; j <= nt; j++) { const a = j / nt * Math.PI * 2, x = Math.cos(a), s = Math.sin(a), h = s * e + x * x * w * .42; pos.push(x * w, p.y - t.z * h, p.z + t.y * h); k.copy(ko).lerp(ki, s > 0 ? lisse(1 - Math.abs(x), .1, .45) * (1 - u * .55) : 0); col.push(k.r, k.g, k.b); }
+  }
+  for (let i = 0; i < nl; i++) for (let j = 0; j < nt; j++) { const a = i * (nt + 1) + j, b = a + nt + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  return peau(pos, null, col, idx);
+}
