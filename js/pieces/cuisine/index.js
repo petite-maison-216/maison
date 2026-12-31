@@ -2,7 +2,8 @@
 import { THREE, atelier, souder, boite, cyl, boule } from '../../outils.js';
 import { PLAN, H } from '../../plan.js';
 import { murs, fenetre } from './murs.js';
-import { placards, fourneau, etageres, appareil, frigo } from './meubles.js';
+import { placards, etageres, appareil } from './meubles.js';
+import { frigo, fourneau, grillepain, bouilloire, robot, cafetiere, chromeLaNuit } from './electro.js';
 import { table, tarte, cookies } from './table.js';
 import { affiche, ardoise, buffet, tabliers, gamelles } from './mur-droit.js';
 import { ouvrirFrigo, ouvrirRestos } from '../../interface/papiers.js';
@@ -12,7 +13,8 @@ export function creerCuisine(maison) {
   const groupe = new THREE.Group(); groupe.position.x = X0;
   const a = atelier(groupe, 33), { pose } = a, { socle, cote } = murs(a, L);
   const vitre = fenetre(a), four = fourneau(a); placards(a); etageres(a); const app = appareil(a), fri = frigo(a);
-  table(a); const tar = tarte(a), coo = cookies(a); affiche(a, L); const ard = ardoise(a, L); buffet(a, L); tabliers(a, L); gamelles(a, L);
+  table(a); const tar = tarte(a), coo = cookies(a); affiche(a, L); const ard = ardoise(a, L); const buf = buffet(a, L); tabliers(a, L); gamelles(a, L);
+  const petits = { grillepain: grillepain(a), bouilloire: bouilloire(a), robot: robot(a, buf.g, -.02, buf.y, .2), cafe: cafetiere(a) };
 
   // petit tapis devant l'évier
   { const g = a.groupe(2.5, 0, 1.12); pose(boite(1, .014, .5, '#ee7a94', .006), 0, .012, 0, g); for (const x of [-.36, -.18, 0, .18, .36]) pose(boite(.07, .016, .5, '#fff0d8', .005), x, .0125, 0, g); }
@@ -27,7 +29,7 @@ export function creerCuisine(maison) {
     id: 'cuisine', titre: 'La cuisine', groupe, socle, cote,
     cadrage: { but: [2.3, 1.12, 2.16], l: 6.9, h: 7.3 },
     ombre: { cible: [X0 + 2.2, 0, 1.9], demi: 5 },
-    tour: ['cookies', 'tarte', 'appareil', 'affiche', 'ardoise'],
+    tour: ['cookies', 'tarte', 'grillepain', 'robot', 'affiche', 'ardoise'],
     // ce qui est écrit à deux : les mots du frigo et la liste des restos
     papiers(l) { fri.montrer(l.filter(p => p.genre === 'mot').map(p => p.texte)); ard.montrer(l.filter(p => p.genre === 'resto').sort((x, y) => (x.etat === 'fait') - (y.etat === 'fait')).map(p => ({ texte: p.texte, fait: p.etat === 'fait' }))); },
     boutons: [
@@ -43,11 +45,12 @@ export function creerCuisine(maison) {
       appareil() { app.ouvrir(); maison.dire(T.appareil); },
       frigo: ouvrirFrigo, ardoise: ouvrirRestos,
       fenetre: maison.basculerNuit,
+      ...Object.fromEntries(Object.keys(petits).map(o => [o, () => { petits[o].lancer(); if (T[o]) maison.dire(T[o]); }])),
       ...Object.fromEntries(['four', 'evier', 'etageres', 'affiche', 'buffet', 'tabliers', 'gamelles', 'table'].map(o => [o, () => maison.dire(T[o])]))
     },
     eclairer(m, veille, fete) {
-      lum.intensity = 9 * m * veille + 4.5 * (1 - m) * fete; abat.emissiveIntensity = m * (.35 + .65 * veille); four.eclairer(m, Math.max(veille, .3)); vitre.eclairer(m);
+      lum.intensity = 9 * m * veille + 4.5 * (1 - m) * fete; abat.emissiveIntensity = m * (.35 + .65 * veille); four.eclairer(m, Math.max(veille, .3)); vitre.eclairer(m); chromeLaNuit(m, veille);
     },
-    animer(dt, temps, t) { four.animer(temps); app.animer(dt, temps, t); tar.animer(dt); coo.animer(dt, temps); }
+    animer(dt, temps, t) { four.animer(temps); app.animer(dt, temps, t); tar.animer(dt); coo.animer(dt, temps); for (const o in petits) petits[o].animer(dt, temps, t); }
   };
 }
