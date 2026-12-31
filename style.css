@@ -115,3 +115,32 @@ button.vide{width:100%;background:none;font-weight:700}
 #depot input:focus-visible+label,#depot .choix:focus-within{outline:3px solid var(--jaune)}
 #depot .choix img{max-width:100%;max-height:34vh;border-radius:12px;display:block}
 #depot .choix span{order:2}
+
+/* ---- petits mots, liste, lettres scellées ---- */
+.formulaire{display:grid;gap:8px;margin:14px 0 18px;text-align:left}.formulaire label{font-weight:700;margin-top:4px}
+.formulaire input,.formulaire textarea{font:500 17px/1.4 Nunito,system-ui,sans-serif;color:inherit;background:#fff;border:2px solid #e8cfae;border-radius:14px;padding:11px 14px;width:100%;min-height:50px;-webkit-appearance:none;appearance:none}
+.formulaire textarea{resize:none;display:block}.formulaire .plume{font:600 25px/1.3 Caveat,cursive}.formulaire .fort{justify-self:start;margin-top:4px}
+.formulaire [role=status]{margin:0;min-height:1.5em}
+#papiers{list-style:none;margin:0;padding:0;display:grid;gap:14px}#papiers .rien{color:#8d4a35}
+#papiers[data-genre=mot]{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-items:start}
+#papiers[data-genre=mot] li:not(.rien){background:#fff1a8;padding:14px 16px 10px;border-radius:4px;box-shadow:0 3px 10px #43202a2b;transform:rotate(-1deg)}
+#papiers[data-genre=mot] li:nth-child(4n+2){background:#ffc6d4;transform:rotate(1.2deg)}#papiers[data-genre=mot] li:nth-child(4n+3){background:#bfe9f2;transform:rotate(.6deg)}#papiers[data-genre=mot] li:nth-child(4n+4){background:#d5f0c4;transform:rotate(-.7deg)}
+#papiers .mot{margin:0;overflow-wrap:anywhere}#papiers .signe{color:#6b3a2c}
+#papiers[data-genre=mot] button{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;font-size:15px}
+#papiers[data-genre=resto]{gap:8px}#papiers[data-genre=resto] li{display:flex;gap:8px;align-items:center}
+#papiers .titre{font:600 19px/1.2 Fredoka,sans-serif;margin-top:12px}
+.coche{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:#f8e6cf;border-radius:16px;padding:10px 16px;min-height:52px;font-weight:700;overflow-wrap:anywhere}
+.coche i{flex:none;width:26px;height:26px;border-radius:8px;border:3px solid #a8452a;background:#fff;position:relative}
+.coche[aria-pressed=true]{font-weight:500}.coche[aria-pressed=true] i{background:#a8452a}.coche[aria-pressed=true] i::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.oter{flex:none;width:46px;height:46px;border-radius:50%;background:none;color:#8d4a35}
+.disques .enveloppe{width:62px;height:42px;border-radius:5px;background:linear-gradient(to bottom right,transparent 49.4%,#dcbf98 50%,transparent 51.5%) left/50% 62% no-repeat,linear-gradient(to bottom left,transparent 49.4%,#dcbf98 50%,transparent 51.5%) right/50% 62% no-repeat,#fffdf8;position:relative;box-shadow:0 1px 4px #43202a33}
+.enveloppe::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-5px 0 0 -9px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#f0708a,#c81f3e 60%)}
+.enveloppe.ouverte::after{opacity:.28}
+.disques button.neuve{background:var(--jaune)}.disques button.neuve .enveloppe{animation:appel 1.6s ease-in-out infinite}
+.disques button.non .enveloppe{animation:non .45s}
+@keyframes appel{50%{transform:translateY(-4px) rotate(-3deg)}}@keyframes non{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.lettre{background:repeating-linear-gradient(#fffdf6 0 37px,#f0dfc6 37px 38px);border-radius:6px;padding:22px 22px 26px;box-shadow:0 3px 14px #43202a26;margin-top:6px}
+#d-corps .lettre h2{line-height:38px;padding-right:44px}.lettre .date{line-height:38px;margin:0}.lettre .corps{font:600 25px/38px Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+.lettre .signe{line-height:38px;margin:0}.lettre.decachetee{animation:deplie .9s cubic-bezier(.2,.9,.3,1)}
+@keyframes deplie{from{transform:perspective(900px) rotateX(-70deg);transform-origin:top;opacity:0}to{transform:none;transform-origin:top}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}.doux{background:#f8e6cf;border-radius:99px;min-height:50px;padding:10px 24px;font-weight:700}
