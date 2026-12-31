@@ -2,7 +2,7 @@
 import { $, txt, montrer, fermer } from './fenetres.js';
 import { courrier, premiereVisite } from '../nouveautes.js';
 
-const MOTS = { photo: ['photo', 'photos'], chanson: ['chanson', 'chansons'], objet: ['objet', 'objets'] };
+const MOTS = { photo: ['photo', 'photos'], chanson: ['chanson', 'chansons'], objet: ['objet', 'objets'], mot: ['petit mot', 'petits mots'], resto: ['resto', 'restos'], lettre: ['lettre', 'lettres'], ouverte: ['lettre à ouvrir', 'lettres à ouvrir'] };
 function compter(ids) {
   const n = {}; ids.forEach(i => { const g = i.split(':')[0]; n[g] = (n[g] || 0) + 1; });
   return Object.entries(n).map(([g, k]) => `${k} ${MOTS[g][k > 1 ? 1 : 0]}`).join(' et ');
